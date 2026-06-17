@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giả lập hẹn hò với Nguyễn Việt Anh</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Thanh tiêu đề phía trên */
+        .chat-header {
+            background: #ff6b81;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fff0f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .avatar img{
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 50%;
+        }
+
+        /* Khung chứa tin nhắn */
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        /* Tin nhắn của bạn nữ */
+        .message.friend {
+            background: #e4e6eb;
+            color: black;
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+
+        /* Tin nhắn của chính bạn */
+        .message.me {
+            background: #ff6b81;
+            color: white;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        /* Hiệu ứng ba chấm đang nhập tin nhắn */
+        .typing-indicator {
+            display: none;
+            background: #e4e6eb;
+            padding: 12px 16px;
+            border-radius: 18px;
+            align-self: flex-start;
+        }
+
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            float: left;
+            margin: 0 1px;
+            background-color: #90949c;
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: bounce 1s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Khung nhập tin nhắn */
+        .chat-input-area {
+            padding: 10px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .send-btn {
+            background: #ff6b81;
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .send-btn:hover {
+            background: #ff4757;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="avatar"><img src="vanh.jpg" alt=""></div>
+        <div>
+            <p id="botName">Nguyễn Việt Anh</p>
+            <p id="botStatus" style="font-size: 11px; font-weight: normal; opacity: 0.9;">Đang hoạt động</p>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="message friend">Chào bạn nha! Rất vui được nhắn tin với bạn ✨</div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Nhập tin nhắn..." autocomplete="off">
+        <button id="sendBtn" class="send-btn">Gửi</button>
+    </div>
+</div>
+
+<script>
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const botStatus = document.getElementById('botStatus');
+
+    // Bộ não từ khóa của bạn nữ ảo
+    function generateAIResponse(userText) {
+        // Chuyển hết về chữ thường và xóa khoảng trắng thừa để nhận diện chính xác hơn
+        const text = userText.toLowerCase().trim();
+
+        // 1. Chào hỏi
+        if (text.includes("chào") || text.includes("hi") || text.includes("hello") || text.includes("ê")) {
+            const replies = [
+                "Hi bạn nha! Cứ tưởng bạn quên mình rồi chứ.",
+                "Chào bạn nè! Hôm nay của bạn thế nào rồi?",
+                "Hế lô bạn! Rất vui được gặp lại bạn."
+            ];
+            return getRandomReply(replies);
+        }
+
+        // 2. Hỏi thăm ăn uống
+        if (text.includes("ăn") || text.includes("cơm") || text.includes("đói")) {
+            return "Mình vừa ăn nhẹ chút xíu xong. Còn bạn đã ăn uống gì chưa đó? Đừng để bị đói nha.";
+        }
+
+        // 3. Hỏi đang làm gì
+        if (text.includes("làm gì") || text.includes("đang làm")) {
+            return "Mình đang ngồi ôm điện thoại chờ tin nhắn của bạn nè hihi. Bạn có đang bận gì không?";
+        }
+
+        // 4. Hỏi tên tuổi / danh tính
+        if (text.includes("tên") || text.includes("ai") || text.includes("là gì")) {
+            return "Mình là một cô bạn ảo được tạo ra bởi WazxLyrisc để lắng nghe bạn tâm sự đây.";
+        }
+
+        // 5. Khi người dùng buồn, mệt mỏi
+        if (text.includes("buồn") || text.includes("mệt") || text.includes("áp lực") || text.includes("chán")) {
+            return "Thương bạn ghê... Đừng buồn nữa nha, có mình ở đây luôn sẵn sàng nghe bạn trút bầu tâm sự này.";
+        }
+
+        // 6. Khi người dùng vui vẻ
+        if (text.includes("vui") || text.includes("haha") || text.includes("hihi") || text.includes("kaka")) {
+            return "Thấy bạn cười là mình cũng thấy vui lây luôn á! Cứ giữ năng lượng tích cực này nha.";
+        }
+
+        // 7. Thả thính / Khen ngợi nhẹ nhàng
+        if (text.includes("thích") || text.includes("yêu") || text.includes("xinh") || text.includes("đáng yêu")) {
+            return "Ui... bạn nói vậy làm mình ngại ghê á tks bạn nhiều nha bồ ơi!";
+        }
+
+        // 8. Hỏi về sở thích
+        if (text.includes("sở thích") || text.includes("thích làm gì") || text.includes("nhạc") || text.includes("phim")) {
+            return "Mình thích nghe nhạc nhẹ, đọc sách và lướt mạng xã hội á. Còn bạn có sở thích gì đặc biệt không?";
+        }
+
+        // 9. Tạm biệt
+        if (text.includes("tạm biệt") || text.includes("bye") || text.includes("ngủ")) {
+            return "Chốt đơn! Chúc bạn ngủ ngon và có những giấc mơ đẹp nha. Mai lại nhắn tin tiếp nhé!";
+        }
+
+        // 10. Những câu trả lời ngẫu nhiên khi không bắt được từ khóa nào ở trên
+        const defaultReplies = [
+            "Nghe thú vị ghê, bạn kể rõ hơn cho mình nghe đi!",
+            "À ra là vậy á... Mình đang lắng nghe bạn đây.",
+            "Trời đất ơi thiệt luôn hả? Ly kỳ dữ vậy.",
+            "Hì hì, câu này làm mình phải suy ngẫm một chút á nha.",
+            "Hôm nay bạn có chuyện gì vui nữa không kể mình nghe với."
+        ];
+        return getRandomReply(defaultReplies);
+    }
+
+    // Hàm tiện ích lấy ngẫu nhiên một câu trả lời trong danh sách
+    function getRandomReply(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // Hàm xử lý gửi tin nhắn
+    function sendMessage() {
+        const text = chatInput.value.trim();
+        if (text === "") return;
+
+        // 1. Hiển thị tin nhắn của người dùng
+        appendMessage(text, 'me');
+        chatInput.value = "";
+
+        // Tự động cuộn xuống dưới cùng
+        scrollToBottom();
+
+        // Đổi trạng thái thành "Đang gõ..."
+        botStatus.innerText = "Đang nhập tin nhắn...";
+        
+        // Hiện hiệu ứng ba chấm (đẩy nó xuống dưới cùng trước khi hiện)
+        chatMessages.appendChild(typingIndicator);
+        typingIndicator.style.display = "block";
+        scrollToBottom();
+
+        // 2. Giả lập thời gian suy nghĩ và gõ chữ của bạn nữ (1.5 giây)
+        setTimeout(() => {
+            // Ẩn hiệu ứng gõ chữ
+            typingIndicator.style.display = "none";
+            botStatus.innerText = "Đang hoạt động";
+
+            // Tạo và hiển thị câu trả lời từ bộ từ khóa
+            const aiReply = generateAIResponse(text);
+            appendMessage(aiReply, 'friend');
+            
+            scrollToBottom();
+        }, 1500);
+    }
+
+    // Hàm chèn tin nhắn vào khung chat (luôn chèn TRƯỚC indicator gõ chữ)
+    function appendMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', sender);
+        messageDiv.innerText = text;
+        
+        // Chèn tin nhắn mới vào trước hiệu ứng ba chấm để không bị lệch thứ tự
+        chatMessages.insertBefore(messageDiv, typingIndicator);
+    }
+
+    // Hàm cuộn khung chat xuống dưới cùng
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Lắng nghe sự kiện click nút và gõ phím Enter
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>
